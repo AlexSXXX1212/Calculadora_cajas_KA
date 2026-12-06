@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Empaques | K&A Sweet Creations</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f0e8;
+      color: #39251d;
+    }
+    header {
+      background: #542f23;
+      color: white;
+      text-align: center;
+      padding: 28px 16px;
+    }
+    header h1 { margin: 0 0 8px; }
+    header p { margin: 0; color: #f1d9bd; }
+    main {
+      width: min(950px, 92%);
+      margin: 25px auto;
+    }
+    .panel {
+      background: white;
+      padding: 22px;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #00000012;
+    }
+    h2 { color: #70412d; margin-top: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 15px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
+    input {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #cdb9a8;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+    button {
+      background: #75452e;
+      color: white;
+      border: 0;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 8px 8px 0 0;
+    }
+    button:hover { background: #512f21; }
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .result {
+      background: #f8eee4;
+      padding: 16px;
+      border-radius: 9px;
+    }
+    .result span {
+      display: block;
+      color: #765b4b;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .result strong {
+      font-size: 20px;
+      color: #542f23;
+    }
+    .note {
+      background: #fff7e9;
+      border-left: 4px solid #c58b42;
+      padding: 12px;
+      line-height: 1.5;
+      border-radius: 5px;
+    }
+    .error { color: #b42318; font-weight: bold; }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #765b4b;
+    }
+    @media print {
+      button { display: none; }
+      body { background: white; }
+      .panel { box-shadow: none; border: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>K&A Sweet Creations</h1>
+    <p>Calculadora de empaques para productos de chocolate</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>1. Dimensiones de la caja</h2>
+      <div class="grid">
+        <div>
+          <label for="largo">Largo (cm)</label>
+          <input id="largo" type="number" min="0.01" step="0.01" value="12">
+        </div>
+        <div>
+          <label for="ancho">Ancho (cm)</label>
+          <input id="ancho" type="number" min="0.01" step="0.01" value="6">
+        </div>
+        <div>
+          <label for="alto">Alto (cm)</label>
+          <input id="alto" type="number" min="0.01" step="0.01" value="2">
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Datos de producción y costos</h2>
+      <div class="grid">
+        <div>
+          <label for="cantidad">Cantidad de empaques</label>
+          <input id="cantidad" type="number" min="1" step="1" value="100">
+        </div>
+        <div>
+          <label for="desperdicio">Material adicional (%)</label>
+          <input id="desperdicio" type="number" min="0" max="100" step="0.1" value="10">
+        </div>
+        <div>
+          <label for="precio">Costo por empaque con etiqueta (COP)</label>
+          <input id="precio" type="number" min="0" step="0.01" value="768.02">
+        </div>
+      </div>
+      <p class="note">
+        El costo unitario se toma del presupuesto del proyecto:
+        $768,02 COP por empaque con etiqueta. Puedes cambiarlo si
+        actualizas la cotización.
+      </p>
+      <button onclick="calcular()">Calcular resultados</button>
+      <button onclick="window.print()">Imprimir resultados</button>
+    </section>
+
+    <section class="panel">
+      <h2>3. Resultados de la calculadora</h2>
+      <p id="mensaje" class="error" aria-live="polite"></p>
+      <div class="results">
+        <div class="result">
+          <span>Área total de la caja</span>
+          <strong id="area">216 cm²</strong>
+        </div>
+        <div class="result">
+          <span>Material estimado por empaque</span>
+          <strong id="materialUnidad">237,60 cm²</strong>
+        </div>
+        <div class="result">
+          <span>Material estimado para la producción</span>
+          <strong id="materialTotal">2,376 m²</strong>
+        </div>
+        <div class="result">
+          <span>Costo de un empaque</span>
+          <strong id="costoUnidad">$768,02</strong>
+        </div>
+        <div class="result">
+          <span>Costo total de los empaques</span>
+          <strong id="costoTotal">$76.802,00</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Modelo matemático</h2>
+      <p><strong>Área de una caja rectangular:</strong></p>
+      <p>S = 2 × (L × A + L × H + A × H)</p>
+      <p><strong>Material estimado por empaque:</strong></p>
+      <p>Sm = S × (1 + porcentaje adicional)</p>
+      <p><strong>Material total:</strong></p>
+      <p>M(n) = n × Sm</p>
+      <p><strong>Función del costo de producción:</strong></p>
+      <p>C(n) = n × precio unitario</p>
+      <p class="note">
+        El 10 % adicional es una estimación para contemplar material
+        extra. El cálculo no representa todavía una plantilla exacta
+        de corte con pestañas y dobleces.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>5. Propuesta de mejora</h2>
+      <p>
+        Se propone revisar las dimensiones de los empaques y organizar
+        el corte del cartón para aprovechar mejor el material. También
+        se recomienda comparar cotizaciones y controlar los sobrantes
+        durante la elaboración para reducir desperdicios y mantener
+        los costos de producción.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    Proyecto de empaques para K&A Sweet Creations
+  </footer>
+
+  <script>
+    const formatoNumero = new Intl.NumberFormat("es-CO", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    const formatoDinero = new Intl.NumberFormat("es-CO", {
+      style: "currency",
+      currency: "COP",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function calcular() {
+      const L = Number(document.getElementById("largo").value);
+      const A = Number(document.getElementById("ancho").value);
+      const H = Number(document.getElementById("alto").value);
+      const n = Number(document.getElementById("cantidad").value);
+      const adicional = Number(document.getElementById("desperdicio").value);
+      const precio = Number(document.getElementById("precio").value);
+
+      const mensaje = document.getElementById("mensaje");
+
+      if (
+        !Number.isFinite(L) || !Number.isFinite(A) ||
+        !Number.isFinite(H) || !Number.isFinite(n) ||
+        !Number.isFinite(adicional) || !Number.isFinite(precio) ||
+        L <= 0 || A <= 0 || H <= 0 ||
+        !Number.isInteger(n) || n < 1 ||
+        adicional < 0 || adicional > 100 || precio < 0
+      ) {
+        mensaje.textContent =
+          "Revisa los datos: las dimensiones deben ser mayores que cero, " +
+          "la cantidad debe ser un entero positivo y los porcentajes y costos no pueden ser negativos.";
+        return;
+      }
+
+      mensaje.textContent = "";
+
+      const S = 2 * (L * A + L * H + A * H);
+      const Sm = S * (1 + adicional / 100);
+      const materialTotal = Sm * n;
+      const costoTotal = precio * n;
+
+      document.getElementById("area").textContent =
+        formatoNumero.format(S) + " cm²";
+
+      document.getElementById("materialUnidad").textContent =
+        formatoNumero.format(Sm) + " cm²";
+
+      document.getElementById("materialTotal").textContent =
+        formatoNumero.format(materialTotal / 10000) + " m²";
+
+      document.getElementById("costoUnidad").textContent =
+        formatoDinero.format(precio);
+
+      document.getElementById("costoTotal").textContent =
+        formatoDinero.format(costoTotal);
+    }
+
+    calcular();
+  </script>
+</body>
+</html>
